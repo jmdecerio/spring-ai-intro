@@ -6,6 +6,7 @@ import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.chat.prompt.PromptTemplate;
 import org.springframework.ai.converter.BeanOutputConverter;
+import org.springframework.ai.openai.OpenAiChatOptions;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
@@ -63,8 +64,12 @@ public class OpenAIServiceImpl implements OpenAIService {
     public CapitalWithInfoResponse getCapitalWithInfo(CapitalRequest capitalRequest) {
         BeanOutputConverter<CapitalWithInfoResponse> converter = new BeanOutputConverter<>(CapitalWithInfoResponse.class);
         String format = converter.getFormat();
+        OpenAiChatOptions openAiChatOptions = new OpenAiChatOptions().builder()
+                .model("gpt-4.1-mini")
+                .temperature(0.7)
+                .build();
         PromptTemplate promptTemplate = new PromptTemplate(getCapìtalWithInfoPrompt);
-        Prompt prompt = promptTemplate.create(Map.of("country", capitalRequest.country(), "format", format));
+        Prompt prompt = new Prompt(promptTemplate.createMessage(Map.of("country", capitalRequest.country(), "format", format)), openAiChatOptions);
 
         ChatResponse response = chatModel.call(prompt);
 
